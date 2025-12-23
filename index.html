@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>陆丰市不动产登记费用计算器</title>
+    <style>
+        :root {
+            --primary-color: #0056b3;
+            --bg-color: #f5f7fa;
+            --card-bg: #ffffff;
+            --text-main: #1a1a1a;
+            --text-sub: #666666;
+            --border-color: #e1e4e8;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --spacing-base: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+            color: var(--text-main);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* 顶部导航 */
+        .header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,86,179,0.15);
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        /* 主容器布局 */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: var(--spacing-base);
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-base);
+        }
+
+        /* 卡片样式 */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+            padding: 24px;
+            overflow: hidden;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .section-bar {
+            width: 4px;
+            height: 16px;
+            background-color: var(--primary-color);
+            border-radius: 2px;
+            margin-right: 10px;
+        }
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* 表单网格系统 */
+        .form-grid {
+            display: grid;
+            gap: 20px;
+        }
+        
+        /* 针对第2、3项面积，PC端并排，手机端自动换行 */
+        .form-row-double {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .label {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+        .label span {
+            color: var(--text-sub);
+            font-weight: normal;
+            font-size: 12px;
+            margin-left: 4px;
+        }
+
+        input, select {
+            width: 100%;
+            height: 44px;
+            padding: 0 12px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 15px;
+            background-color: #fff;
+            color: var(--text-main);
+            outline: none;
+            transition: border-color 0.2s;
+            appearance: none;
+        }
+        
+        .select-wrapper {
+            position: relative;
+        }
+        .select-wrapper::after {
+            content: "";
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 0;
+            height: 0;
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-top: 6px solid #999;
+            pointer-events: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(0, 86, 179, 0.1);
+        }
+
+        .btn-submit {
+            width: 100%;
+            height: 48px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .btn-submit:active {
+            opacity: 0.9;
+        }
+
+        /* 结果区域 */
+        .result-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed #f0f0f0;
+        }
+        .result-row.total {
+            border-bottom: none;
+            padding-top: 10px;
+            border-top: 2px solid #f0f0f0;
+            margin-top: 5px;
+        }
+        .result-label { color: var(--text-sub); }
+        .result-val { font-weight: 600; }
+        .color-red { color: #dc3545; }
+        .color-blue { color: var(--primary-color); }
+        .color-orange { color: #fd7e14; } /* 新增契税颜色 */
+        .text-xl { font-size: 20px; }
+
+        .disclaimer {
+            text-align: center;
+            font-size: 12px;
+            color: #999;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .container { padding: 15px; gap: 15px; }
+            .card { padding: 20px 15px; }
+            .form-row-double {
+                grid-template-columns: 1fr; 
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>陆丰市不动产登记费用计算器</h1>
+    </div>
+
+    <div class="container">
+        <!-- 输入表单 -->
+        <div class="card">
+            <div class="section-header">
+                <div class="section-bar"></div>
+                <div class="section-title">信息录入</div>
+            </div>
+
+            <div class="form-grid">
+                
+                <div class="form-item">
+                    <label class="label">1. 房屋建设时间</label>
+                    <input type="month" id="buildDate" value="2015-01">
+                </div>
+
+                <div class="form-row-double">
+                    <div class="form-item">
+                        <label class="label">2. 宗地面积 <span>(㎡)</span></label>
+                        <input type="number" id="landArea" placeholder="0.00">
+                    </div>
+                    <div class="form-item">
+                        <label class="label">3. 实测建筑面积 <span>(㎡)</span></label>
+                        <input type="number" id="buildArea" placeholder="0.00">
+                    </div>
+                </div>
+
+                <div class="form-item">
+                    <label class="label">4. 地价级别 <span>(基准地价)</span></label>
+                    <div class="select-wrapper">
+                        <select id="landLevel">
+                            <option value="972">I 级 (楼面价 972元/㎡)</option>
+                            <option value="690">II 级 (楼面价 690元/㎡)</option>
+                            <option value="465">III 级 (楼面价 465元/㎡)</option>
+                            <option value="342">IV 级 (楼面价 342元/㎡)</option>
+                            <option value="270">V 级 (楼面价 270元/㎡)</option>
+                            <option value="225">VI 级 (楼面价 225元/㎡)</option>
+                            <option value="168">VII 级 (楼面价 168元/㎡)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-item">
+                    <label class="label">5. 道路宽度情况</label>
+                    <div class="select-wrapper">
+                        <select id="roadWidth">
+                            <option value="1">小于 10 米</option>
+                            <option value="2">10 米 至 20 米</option>
+                            <option value="3">大于等于 20 米</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-item">
+                    <label class="label">6. 现有国土证（用地手续）情况</label>
+                    <div class="select-wrapper">
+                        <select id="landCert">
+                            <option value="0">无合法手续</option>
+                            <option value="1">有证 (划拨/集体)</option>
+                            <option value="2">有证 (出让)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-item">
+                    <label class="label">7. 现有房产证（或规划许可）情况</label>
+                    <div class="select-wrapper">
+                        <select id="propCert">
+                            <option value="0">无房产证</option>
+                            <option value="1">有房产证 (合法)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="btn-submit" onclick="calculate()">开始计算</button>
+            </div>
+        </div>
+
+        <!-- 结果展示 -->
+        <div class="card" id="resultCard" style="display:none;">
+            <div class="section-header">
+                <div class="section-bar"></div>
+                <div class="section-title">费用清单</div>
+            </div>
+            
+            <div class="result-group">
+                <div class="result-row">
+                    <span class="result-label">违法用地罚款</span>
+                    <span class="result-val color-red" id="valLandFine">¥ 0.00</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">违法建筑罚款</span>
+                    <span class="result-val color-red" id="valBuildFine">¥ 0.00</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">补缴土地出让金</span>
+                    <span class="result-val color-blue" id="valPremium">¥ 0.00</span>
+                </div>
+                <!-- 新增契税项 -->
+                <div class="result-row">
+                    <span class="result-label">契税 (出让金的3%)</span>
+                    <span class="result-val color-orange" id="valDeedTax">¥ 0.00</span>
+                </div>
+                
+                <div class="result-row total">
+                    <span class="result-label" style="font-size:16px; color:#333;">总计费用</span>
+                    <span class="result-val color-red text-xl" id="valTotal">¥ 0.00</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="disclaimer">
+            本计算结果仅供参考，不作为最终缴费依据。
+        </div>
+    </div>
+
+    <script>
+        function calculate() {
+            // 1. 获取输入
+            const dateStr = document.getElementById('buildDate').value;
+            if (!dateStr) { alert("请选择建设时间"); return; }
+            
+            const areaLand = parseFloat(document.getElementById('landArea').value) || 0;
+            const areaBuild = parseFloat(document.getElementById('buildArea').value) || 0;
+            const priceFloor = parseFloat(document.getElementById('landLevel').value);
+            const roadWidth = document.getElementById('roadWidth').value;
+            
+            // 获取下拉框的值
+            const landCertStatus = parseInt(document.getElementById('landCert').value);
+            const propCertStatus = parseInt(document.getElementById('propCert').value);
+
+            // 解析日期
+            const year = parseInt(dateStr.split('-')[0]);
+            const month = parseInt(dateStr.split('-')[1]);
+            const buildDate = new Date(year, month - 1, 1);
+
+            // --- A. 违法用地罚款 ---
+            let fineLand = 0;
+            if (landCertStatus === 0) { 
+                const date1987 = new Date(1987, 0, 1);
+                if (buildDate >= date1987) {
+                    fineLand = areaLand * 30;
+                }
+            }
+
+            // --- B. 违法建筑罚款 ---
+            let fineBuild = 0;
+            if (propCertStatus === 0) { 
+                let unitPrice = 0;
+                const date1987 = new Date(1987, 0, 1);
+                const date1998 = new Date(1998, 0, 1);
+                const date2008 = new Date(2008, 0, 1);
+
+                if (buildDate < date1987) unitPrice = 0;
+                else if (buildDate < date1998) unitPrice = 250;
+                else if (buildDate < date2008) unitPrice = 500;
+                else unitPrice = 800;
+
+                const totalConstCost = areaBuild * unitPrice;
+
+                const feePlan = totalConstCost * 0.07;
+                
+                let feeWork = 0;
+                const date1999 = new Date(1999, 0, 1);
+                if (buildDate >= date1999) {
+                    feeWork = totalConstCost * 0.012;
+                }
+                fineBuild = feePlan + feeWork;
+            }
+
+            // --- C. 土地出让金 ---
+            const basePremium = priceFloor * areaBuild * 0.40;
+            let roadPremium = 0;
+            if (roadWidth === "2") roadPremium = areaLand * priceFloor * 0.10;
+            else if (roadWidth === "3") roadPremium = areaLand * priceFloor * 0.20;
+
+            let deduction = 0;
+            if (landCertStatus === 2) { 
+                deduction = areaLand * 2.0 * priceFloor * 0.40;
+            }
+
+            let totalPremium = basePremium + roadPremium - deduction;
+            if (totalPremium < 0) totalPremium = 0;
+
+            // --- D. 契税 (新增) ---
+            // 逻辑：出让金 * 3%
+            const deedTax = totalPremium * 0.03;
+
+            // --- 总计 ---
+            const totalCost = fineLand + fineBuild + totalPremium + deedTax;
+
+            // --- 显示结果 ---
+            const fmt = (num) => "¥ " + num.toLocaleString('zh-CN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+            document.getElementById('valLandFine').innerText = fmt(fineLand);
+            document.getElementById('valBuildFine').innerText = fmt(fineBuild);
+            document.getElementById('valPremium').innerText = fmt(totalPremium);
+            document.getElementById('valDeedTax').innerText = fmt(deedTax); // 新增显示
+            document.getElementById('valTotal').innerText = fmt(totalCost);
+
+            document.getElementById('resultCard').style.display = 'block';
+            document.getElementById('resultCard').scrollIntoView({behavior: "smooth"});
+        }
+    </script>
+</body>
+</html>
